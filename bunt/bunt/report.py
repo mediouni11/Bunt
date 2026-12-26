@@ -1,19 +1,34 @@
-ICONS = {"OK": "[+]", "WEAK": "[!]", "MISSING": "[-]"}
+from rich import box
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
+
+STYLES = {"OK": "green", "WEAK": "yellow", "MISSING": "red"}
+
 
 def render(result):
-    lines = [f"Target: {result['target']}", f"TLS:    {result['tls']}", "",
-             "Security headers (first page):"]
-    for f in result["pages"][0]["findings"]:
-        lines.append(f"  {ICONS[f['status']]} {f['name']}: {f['status']}")
-        if f["status"] != "OK":
-            if f["detail"]:
-                lines.append(f"        why: {f['detail']}")
-            if f["fix"]:
-                lines.append(f"        fix: {f['fix']}")
-    issues = sorted(set(result["tls_issues"]).union(*(p["issues"] for p in result["pages"])))
-    if issues:
-        lines += ["", "Other issues:"] + [f"  [!] {i}" for i in issues]
-    lines += ["", f"Pages scanned: {len(result['pages'])}"]
-    lines += [f"  {p['score']:>3}/100  {p['url']}" for p in result["pages"]]
-    lines += ["", f"Average header score: {result['score']}/100"]
-    return "\n".join(lines)
+    console = Console()
+    with console.capture() as capture:
+        console.print(f"Target: {escape(result['target'])}")
+        console.print(f"TLS:    {escape(result['tls'])}")
+
+        table = Table(title="Security headers (first page)", box=box.ASCII, show_lines=True)
+        for column in ("Header", "Status", "Why / Fix"):
+            table.add_column(column, overflow="fold")
+        for f in result["pages"][0]["findings"]:
+            notes = [] if f["status"] == "OK" else [f["detail"], f["fix"] and f"fix: {f['fix']}"]
+            table.add_row(f["name"], f"[{STYLES[f['status']]}]{f['status']}[/]",
+                          escape("\n".join(n for n in notes if n)))
+        console.print(table)
+
+        issues = sorted(set(result["tls_issues"]).union(*(p["issues"] for p in result["pages"])))
+        if issues:
+            console.print("[bold]Other issues:[/]")
+            for issue in issues:
+                console.print(f"  [yellow]![/] {escape(issue)}")
+
+        console.print(f"\nPages scanned: {len(result['pages'])}")
+        for page in result["pages"]:
+            console.print(f"  {page['score']:>3}/100  {escape(page['url'])}")
+        console.print(f"\n[bold]Average header score: {result['score']}/100[/]")
+    return capture.get()

@@ -9,6 +9,7 @@ description = "Web security headers scanner"
 readme = "README.md"
 authors = [{ name = "Mediouni Youssef" }]
 requires-python = ">=3.8"
+dependencies = ["requests>=2.28", "beautifulsoup4>=4.11", "rich>=13"]
 
 [project.scripts]
 bunt = "bunt.cli:main"

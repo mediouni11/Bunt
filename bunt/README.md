@@ -1,6 +1,6 @@
 # BUNT: Web Security Headers Scanner
 
-By **Mediouni Youssef**. No dependencies, Python 3.8+.
+By Mediouni Youssef. Python 3.8+, built with requests, BeautifulSoup and Rich.
 
 ## Features
 - Security headers, including a real Content-Security-Policy parser

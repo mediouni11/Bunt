@@ -1,26 +1,17 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
-from html.parser import HTMLParser
 from urllib.parse import urldefrag, urljoin, urlsplit
-from.http_client import fetch
+
+from bs4 import BeautifulSoup
+
+from .http_client import fetch
 
 SKIP = ("logout", "log-out", "signout", "sign-out", "delete", "remove", "unsubscribe")
 
-class LinkParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.links = []
-
-    def handle_starttag(self, tag, attrs):
-        href = dict(attrs).get("href")
-        if tag == "a" and href:
-            self.links.append(href)
-
 
 def links(base, html, host):
-    parser = LinkParser()
-    parser.feed(html)
-    for href in parser.links:
+    for tag in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        href = tag["href"]
         try:
             url = urldefrag(urljoin(base, href))[0]
             parts = urlsplit(url)
