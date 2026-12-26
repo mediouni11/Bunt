@@ -15,6 +15,15 @@ bunt -f example.com -t 2     # slow: 2s between requests
 bunt -f example.com -a       # fast: 10 parallel requests
 bunt -f example.com -m 50 --json
 ```
+## Install on Kali Linux
+```bash
+sudo apt update
+sudo apt install -y git pipx
+pipx ensurepath
+pipx install git+https://github.com/mediouni11/Bunt.git
+```
+Open a new terminal, then run `bunt -h`.
+
 
 ## Tests
 ```bash
